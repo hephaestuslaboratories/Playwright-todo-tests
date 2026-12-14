@@ -1,0 +1,23 @@
+services:
+  web:
+    image: nginx:alpine
+    volumes:
+      - ./app:/usr/share/nginx/html:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    ports:
+      - "8080:80"
+      - "8443:443"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 2s
+      retries: 10
+
+  tests:
+    build: .
+    environment:
+      - BASE_URL=https://web
+    depends_on:
+      web:
+        condition: service_healthy
+    command: pytest tests/test_firewall.py

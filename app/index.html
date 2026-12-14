@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head><title>Firewall Rules</title></head>
+<body>
+  <h1>Firewall Rules</h1>
+  <form id="rule-form">
+    <input id="name" placeholder="Rule name" required>
+    <input id="source" placeholder="Source IP" required>
+    <input id="port" placeholder="Port" required>
+    <select id="action"><option>Allow</option><option>Deny</option></select>
+    <button type="submit">Add rule</button>
+  </form>
+  <p data-testid="error" style="color:red"></p>
+  <table border="1">
+    <thead><tr><th>Name</th><th>Source</th><th>Port</th><th>Action</th><th></th></tr></thead>
+    <tbody id="rules"></tbody>
+  </table>
+  <p data-testid="rule-count">0 rules</p>
+
+  <script>
+    const form = document.getElementById("rule-form");
+    const rules = document.getElementById("rules");
+    const count = document.querySelector('[data-testid="rule-count"]');
+    const error = document.querySelector('[data-testid="error"]');
+
+    function updateCount() {
+      const n = rules.children.length;
+      count.textContent = n + (n === 1 ? " rule" : " rules");
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const port = Number(document.getElementById("port").value);
+      if (!Number.isInteger(port) || port < 1 || port > 65535) {
+        error.textContent = "Invalid port";
+        return;
+      }
+      error.textContent = "";
+      const row = document.createElement("tr");
+      row.dataset.testid = "rule-row";
+      const values = ["name", "source", "port", "action"].map(id => document.getElementById(id).value);
+      for (const v of values) {
+        const td = document.createElement("td");
+        td.textContent = v;
+        row.appendChild(td);
+      }
+      const del = document.createElement("button");
+      del.textContent = "Delete";
+      del.onclick = () => { row.remove(); updateCount(); };
+      const td = document.createElement("td");
+      td.appendChild(del);
+      row.appendChild(td);
+      rules.appendChild(row);
+      form.reset();
+      updateCount();
+    });
+  </script>
+</body>
+</html>
