@@ -1,0 +1,96 @@
+pw\Scripts\activate.bat
+
+pytest --headed
+
+----------------------------------
+
+git init
+git add .
+git commit -m "Add Playwright todo tests"
+git branch -M main
+git remote add origin https://github.com/Hephaestus-Laboratories-LLC/playwright-todo-tests.git
+git push -u origin main
+
+
+error with git remote add origin URL so needed to fix with this:
+
+git remote set-url origin https://github.com/hephaestuslaboratories/Playwright-todo-tests
+git push -u origin main
+
+Incorrect:
+git config --global user.name "Gian Andino"
+git config --global user.email "gianandino@gmail.com"
+
+git config user.name "Hephaestus Laboratories"
+git config user.email "hephaestuslaboratories@gmail.com"
+
+to see what is currently set:
+git config user.email
+
+
+docker build -t todo-tests .
+docker run --rm todo-tests
+
+
+git add Dockerfile .dockerignore
+git commit -m "Add Dockerfile to run tests in a container"
+git push
+
+mkdir app
+notepad app\index.html
+
+notepad compose.yaml
+
+docker compose up
+
+SSH = 22. Admins sometimes move it (to 2222, for example) to cut down on automated attacks.
+HTTPS = 443, and plain HTTP = 80. Dev servers often use others, like your 8080 right now.
+Telnet = 23.
+
+**A few more worth knowing for interviews: 53 DNS, 25 SMTP (email), 3389 RDP (Windows remote desktop).
+DNS(Domain Name System)
+
+docker compose up --build --abort-on-container-exit --exit-code-from tests
+
+
+
+
+
+Two parts work together: the healthcheck produces a status, and depends_on waits for it.
+
+Part 1: healthcheck (in the web service). This is what does the checking.
+
+Line	Meaning
+healthcheck:	"Docker, keep checking whether this container is working."
+test:	The command Docker runs inside the web container to check it.
+"CMD"	Run the command directly, without going through a shell.
+"wget"	A small tool that requests a URL. It's built into the alpine image.
+"-q"	Quiet: don't print output.
+"--spider"	Only check that the URL responds; don't download the page.
+"http://127.0.0.1/"	The container's own address. Inside the web container, that's nginx on port 80.
+interval: 2s	Run the test every 2 seconds.
+retries: 10	After 10 failures in a row, mark the container unhealthy (about 20 s).
+
+
+
+Kubernetes uses different keywords for the same idea, and that's likely what HPE runs:
+
+yaml
+readinessProbe:
+  httpGet:
+    path: /
+    port: 80
+  periodSeconds: 2
+  failureThreshold: 10
+Docker Compose	Kubernetes
+healthcheck: test: wget …	readinessProbe: httpGet: (built in, no wget needed)
+interval: 2s	periodSeconds: 2
+retries: 10	failureThreshold: 10
+service_healthy	Pod is Ready, and traffic is only sent to it once it's Ready
+
+
+
+1. Take the certs out of the staged files:
+
+cmd
+git rm -r --cached certs
